@@ -64,21 +64,28 @@ export default function About() {
     let frame = 0;
 
     const layout = () => {
+      // 화면에 실제로 보이는 높이 (모바일 주소창 등을 뺀 값)
+      const viewH = document.documentElement.clientHeight;
       const h = sticky.offsetHeight;
-      const canPin = h <= window.innerHeight;
+      const canPin = h <= viewH;
       setPinned(canPin);
 
+      const section = pin.parentElement;
       if (!canPin) {
         pin.style.height = "";
         sticky.style.top = "";
+        section.style.paddingBottom = "";
         return;
       }
 
-      const segment = Math.round(window.innerHeight * SEGMENT);
-      const top = Math.max(0, Math.round((window.innerHeight - h) / 2));
+      const segment = Math.round(viewH * SEGMENT);
+      const top = Math.max(0, Math.round((viewH - h) / 2));
       geo.current = { segment, top };
       pin.style.height = `${h + lastIndex * segment}px`;
       sticky.style.top = `${top}px`;
+      // 고정이 풀린 뒤 카드 아래 검은 여백 = 고정 중에 보이던 아래 여백
+      // (원래 아래 여백을 그대로 두면 고정이 풀리면서 검은 배경이 아래로 늘어나 보였다)
+      section.style.paddingBottom = `${Math.max(0, viewH - top - h)}px`;
       update();
     };
 
@@ -99,7 +106,11 @@ export default function About() {
     layout();
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", layout);
+    // 글꼴·이미지가 늦게 적용되어 카드 높이가 바뀌어도 위치·여백을 다시 맞춘다
+    const observer = new ResizeObserver(layout);
+    observer.observe(sticky);
     return () => {
+      observer.disconnect();
       cancelAnimationFrame(frame);
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", layout);
