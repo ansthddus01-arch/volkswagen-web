@@ -8,6 +8,56 @@
   overflow: hidden;
 }
 
+// 한 장이 머무는 시간 = 인디케이터 막대가 차오르는 시간 (끝나면 Hero.jsx가 다음 장으로 넘김)
+$slide-hold: 6s;
+$slide-fade: 0.9s;
+
+// 슬라이드: 모두 겹쳐 두고 현재 장만 보이게 (이미지는 살짝 확대된 상태에서 제자리로)
+.hero__slides,
+.hero__slide {
+  position: absolute;
+  inset: 0;
+}
+
+.hero__slide {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity $slide-fade ease,
+    visibility 0s $slide-fade;
+
+  .hero__image {
+    transform: scale(1.06);
+    transition: transform 1.6s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+
+.hero__slide--active {
+  z-index: 1;
+  opacity: 1;
+  visibility: visible;
+  transition: opacity $slide-fade ease;
+
+  .hero__image {
+    transform: none;
+  }
+}
+
+// 새로 넣은 02~05번 사진: 글자가 잘 읽히도록 왼쪽만 살짝 어둡게 (01번 ID.5는 원래 그대로)
+.hero__slide:not(:first-child)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, rgb(0 0 0 / 0.45), rgb(0 0 0 / 0) 55%);
+  pointer-events: none;
+}
+
+.hero__text,
+.hero__actions,
+.hero__indicator {
+  z-index: 3;
+}
+
 .hero__link,
 .hero picture {
   display: block;
@@ -28,7 +78,7 @@
   color: color.$white;
   gap: bp.fluid(24);
 
-  h1{
+  h1, h2{
     font-size: bp.fluid(72);
     font-weight: 700;
     text-transform: uppercase;
@@ -37,6 +87,24 @@
     font-size: bp.fluid(32);
     font-weight: 400;
   }
+
+  // 슬라이드마다 문구를 겹쳐 두고 현재 것만: 이전 문구가 사라진 뒤 새 문구가 아래에서 올라온다
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(20px);
+  transition:
+    opacity 0.4s ease,
+    transform 0.4s ease,
+    visibility 0s 0.4s;
+}
+
+.hero__text--active {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition:
+    opacity 0.7s ease 0.35s,
+    transform 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.35s;
 }
 
 .hero__indicator {
@@ -50,10 +118,16 @@
 .hero__indicator-item {
   position: relative;
   flex: 1;
-  padding-top: 14px;
   color: rgba(color.$white, 0.3);
   font-size: bp.fluid(16, 12);
   font-weight: 500;
+  transition:
+    flex-basis 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+    color 0.3s ease;
+
+  &:hover {
+    color: rgba(color.$white, 0.7);
+  }
 
   &::before {
     content: "";
@@ -70,10 +144,60 @@
   flex: 0 0 bp.fluid(375);
   color: color.$white;
 
+  &:hover {
+    color: color.$white;
+  }
+
   &::before {
     top: 0;
     height: 4px;
-    background: color.$white;
+  }
+}
+
+.hero__indicator-button {
+  display: block;
+  width: 100%;
+  padding: 14px 0 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+// 현재 장에 머무는 시간만큼 왼쪽부터 차오르는 막대
+.hero__indicator-fill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: color.$white;
+  transform-origin: left center;
+  animation: hero-fill $slide-hold linear both;
+}
+
+.hero--paused .hero__indicator-fill {
+  animation-play-state: paused;
+}
+
+@keyframes hero-fill {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  // 자동 넘김 없이 막대는 꽉 찬 상태로 (누르면 넘어감)
+  .hero__indicator-fill {
+    animation: none;
+  }
+
+  .hero__slide,
+  .hero__slide .hero__image,
+  .hero__text {
+    transition: none;
   }
 }
 
@@ -82,7 +206,13 @@
     height: clamp(638px, 80vw, 820px);
   }
 
-  .hero__image {
+  // 세로로 긴 화면에서는 글자가 사진 위쪽 전체에 걸치므로 위에서 아래로 어둡게
+  .hero__slide:not(:first-child)::after {
+    background: linear-gradient(rgb(0 0 0 / 0.6), rgb(0 0 0 / 0.15) 45%, rgb(0 0 0 / 0) 60%);
+  }
+
+  // 첫 장(ID.5)만: 나머지 장은 Hero.jsx에서 장마다 위치를 정한다
+  .hero__slide:first-child .hero__image {
     object-position: 65% bottom;
   }
 
@@ -91,7 +221,7 @@
     left: 20px;
     gap: 20px;
 
-    h1{
+    h1, h2{
       font-size: clamp(36px, 6vw, 56px);
     }
     p{
@@ -129,12 +259,19 @@
     gap: 8px;
   }
 
-  .hero__indicator-item {
+  .hero__indicator-button {
     padding-top: 18px;
     overflow: hidden;
-    font-size: 12px;
     white-space: nowrap;
     text-overflow: ellipsis;
+  }
+
+  .hero__indicator-fill {
+    height: 3px;
+  }
+
+  .hero__indicator-item {
+    font-size: 12px;
 
     &::before {
       top: 2px;
@@ -159,8 +296,9 @@
 
   // 좁은 화면에서도 제목이 두 줄을 유지하도록 화면 폭에 맞춰 줄인다
   .hero__text {
-    h1{
-      font-size: min(36px, calc((100vw - 40px) / 8.6));
+    h1, h2{
+      // --fit: 02~05번 제목은 가장 긴 줄 길이에 맞춘 값(Hero.jsx), 01번은 원래 값(8.6) 그대로
+      font-size: min(36px, calc((100vw - 40px) / var(--fit, 8.6)));
     }
     p{
       font-size: 16px;
