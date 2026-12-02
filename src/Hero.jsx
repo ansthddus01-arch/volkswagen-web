@@ -162,7 +162,7 @@ export default function Hero() {
                   key={slide.label}
                   className={`hero__text d-flex flex-column ${index === active ? "hero__text--active" : ""}`}
                   aria-hidden={index !== active}
-                  style={index > 0 ? { "--fit": Math.max(...slide.title.map((line) => line.length)) * 0.64 } : undefined}
+                  style={index > 0 ? { "--fit": Math.max(...slide.title.map((line) => line.length)) * 0.7 } : undefined}
                 >
                   <Title className="lh-125">
                     {slide.title[0]}

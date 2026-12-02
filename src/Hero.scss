@@ -222,6 +222,12 @@ $slide-fade: 0.9s;
     background: linear-gradient(rgb(0 0 0 / 0.6), rgb(0 0 0 / 0.15) 45%, rgb(0 0 0 / 0) 60%);
   }
 
+  // 02번(공장), 04번(블루 ID.4)은 사진이 밝고 복잡해 글자가 묻히므로 전체에 검정 60%
+  .hero__slide:nth-child(2)::after,
+  .hero__slide:nth-child(4)::after {
+    background: rgb(0 0 0 / 0.6);
+  }
+
   // 첫 장(ID.5)만: 나머지 장은 Hero.jsx에서 장마다 위치를 정한다
   .hero__slide:first-child .hero__image {
     object-position: 65% bottom;
@@ -233,7 +239,8 @@ $slide-fade: 0.9s;
     gap: 20px;
 
     h1, h2{
-      font-size: clamp(36px, 6vw, 56px);
+      // 02~05번은 --fit(가장 긴 줄 길이)으로 폭을 넘지 않게, 01번은 --fit이 없어 원래 크기 그대로
+      font-size: min(clamp(36px, 6vw, 56px), calc((100vw - 40px) / var(--fit, 0.1)));
     }
     p{
       font-size: clamp(16px, 2.6vw, 24px);
