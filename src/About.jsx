@@ -87,12 +87,9 @@ export default function About() {
       const { segment, top } = geo.current;
       if (!segment) return;
 
+      // 스크롤은 "몇 번째 항목인지"만 정한다. 사진·숫자·문구는 그 순간 같은 시간(0.8s)으로 함께 바뀐다
       const progress = clamp((top - pin.getBoundingClientRect().top) / segment, 0, lastIndex);
-      layerRefs.current.forEach((layer, index) => {
-        if (index === 0 || !layer) return;
-        layer.style.setProperty("--reveal", clamp(progress - (index - 1), 0, 1));
-      });
-      setActive(Math.min(lastIndex, Math.floor(progress + 0.3)));
+      setActive(Math.round(progress));
     };
 
     const onScroll = () => {
@@ -110,15 +107,16 @@ export default function About() {
     };
   }, []);
 
-  // 고정되지 않을 때는 이미지 전환을 상태(active)로 하고, 자동으로 넘긴다
+  // 현재 항목까지의 사진은 올라와 있고, 그 뒤는 아래에 숨어 있다
   useEffect(() => {
-    if (pinned) return;
-
     layerRefs.current.forEach((layer, index) => {
       if (index > 0 && layer) layer.style.setProperty("--reveal", index <= active ? 1 : 0);
     });
+  }, [active]);
 
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  // 고정되지 않을 때(화면에 다 안 들어갈 때)는 자동으로 넘긴다
+  useEffect(() => {
+    if (pinned || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const timer = setTimeout(() => setActive((active + 1) % items.length), AUTO_DELAY);
     return () => clearTimeout(timer);
   }, [pinned, active]);

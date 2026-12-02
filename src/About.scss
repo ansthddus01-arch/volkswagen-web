@@ -1,6 +1,10 @@
 @use "./styles/base/colors" as color;
 @use "./styles/base/breakpoints" as bp;
 
+// 사진·숫자·문구가 같은 순간, 같은 시간·곡선으로 바뀌도록 한 곳에서 정한다
+$switch-duration: 0.8s;
+$switch-ease: cubic-bezier(0.65, 0, 0.35, 1);
+
 .about {
   background: color.$black;
   padding: bp.fluid(160) 0;
@@ -60,8 +64,8 @@
   opacity: 0;
   transform: translateY(12px);
   transition:
-    opacity 0.45s ease,
-    transform 0.45s ease;
+    opacity $switch-duration $switch-ease,
+    transform $switch-duration $switch-ease;
 
   &.is-active {
     opacity: 1;
@@ -70,7 +74,7 @@
 }
 
 .about__current {
-  animation: about-count 0.45s ease both;
+  animation: about-count $switch-duration $switch-ease both;
 }
 
 @keyframes about-count {
@@ -163,12 +167,18 @@
   }
 }
 
-// 고정되지 않을 때(자동 전환)는 상태가 바뀔 때 부드럽게 움직이게
-.about:not(.about--pinned) .about__layer {
-  transition: transform 0.9s cubic-bezier(0.65, 0, 0.35, 1);
+.about__layer {
+  transition: transform $switch-duration $switch-ease;
 
   .about__visual-img {
-    transition: transform 0.9s cubic-bezier(0.65, 0, 0.35, 1);
+    transition: transform $switch-duration $switch-ease;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .about__layer,
+  .about__layer .about__visual-img {
+    transition: none;
   }
 }
 
