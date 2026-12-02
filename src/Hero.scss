@@ -6,6 +6,8 @@
   width: 100%;
   height: bp.fluid(883);
   overflow: hidden;
+  // 사진이 바뀌거나 확대·축소되는 동안 가장자리로 흰 페이지 배경이 비치지 않게
+  background: #000;
 }
 
 // 한 장이 머무는 시간 = 인디케이터 막대가 차오르는 시간 (끝나면 Hero.jsx가 다음 장으로 넘김)
@@ -30,11 +32,18 @@ $slide-fade: 0.9s;
   inset: 0;
 }
 
+// 히어로 높이가 소수점 픽셀로 끝나도 아래 1px 틈이 생기지 않게 사진을 1px 더 내린다
+.hero__slides {
+  bottom: -1px;
+}
+
+// 이전 사진은 새 사진이 다 나타날 때까지 그대로 두었다가 한 번에 숨긴다
+// (둘 다 반투명해지는 순간이 없어 배경이 비치거나 화면이 번쩍이지 않음)
 .hero__slide {
   opacity: 0;
   visibility: hidden;
   transition:
-    opacity $slide-fade ease,
+    opacity 0s $slide-fade,
     visibility 0s $slide-fade;
 
   .hero__image {
