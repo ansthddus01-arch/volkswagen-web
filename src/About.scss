@@ -6,6 +6,11 @@
   padding: bp.fluid(160) 0;
 }
 
+// 스크롤하는 동안 화면에 고정: .about__pin 높이(스크롤 길이)와 sticky top은 About.jsx에서 화면 크기에 맞춰 넣는다
+.about--pinned .about__sticky {
+  position: sticky;
+}
+
 .about .about__container {
   gap: bp.fluid(46);
   padding: 0 bp.fluid(60);
@@ -14,7 +19,7 @@
 .about__intro {
   flex: 0 0 bp.fluid(435);
   height: bp.fluid(843);
-  padding: bp.fluid(40) bp.fluid(96);
+  padding: bp.fluid(40) bp.fluid(30);
 
   background-color: color.$white;
   color: color.$black;
@@ -38,10 +43,41 @@
   }
 }
 
+// 세 항목 설명을 같은 자리에 겹쳐 두고 현재 것만 보이게 (높이 변화 없이 부드럽게 바뀜)
+.about__descriptions {
+  display: grid;
+  width: 100%;
+}
+
 .about__description {
-  font-size: bp.fluid(32);
+  grid-area: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  font-size: bp.fluid(28);
   font-weight: 600;
   white-space: nowrap;
+
+  opacity: 0;
+  transform: translateY(12px);
+  transition:
+    opacity 0.45s ease,
+    transform 0.45s ease;
+
+  &.is-active {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.about__current {
+  animation: about-count 0.45s ease both;
+}
+
+@keyframes about-count {
+  from {
+    opacity: 0;
+    transform: translateY(30%);
+  }
 }
 
 .about__pagination {
@@ -91,6 +127,39 @@
   flex: 1;
   min-width: 0;
   height: bp.fluid(843);
+  overflow: hidden;
+  border-radius: bp.fluid(30);
+  background: color.$black;
+  // 제목 글자 크기를 이미지 폭에 맞춰 줄이기 위한 기준
+  container-type: inline-size;
+}
+
+// 항목마다 한 장씩 겹친 레이어: 다음 레이어가 아래에서 올라오며 앞 레이어를 덮는다
+// --reveal: 0 = 아래에 숨어 있음, 1 = 다 올라옴 (스크롤 진행도 또는 자동 전환으로 정해짐)
+.about__layer {
+  --reveal: 0;
+
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  transform: translateY(calc((1 - var(--reveal)) * 100%));
+
+  &:first-child {
+    --reveal: 1;
+  }
+
+  .about__visual-img {
+    transform: scale(calc(1.15 - 0.15 * var(--reveal)));
+  }
+}
+
+// 고정되지 않을 때(자동 전환)는 상태가 바뀔 때 부드럽게 움직이게
+.about:not(.about--pinned) .about__layer {
+  transition: transform 0.9s cubic-bezier(0.65, 0, 0.35, 1);
+
+  .about__visual-img {
+    transition: transform 0.9s cubic-bezier(0.65, 0, 0.35, 1);
+  }
 }
 
 .about__visual-text {
@@ -105,8 +174,11 @@
   text-align: center;
   white-space: nowrap;
 
+  text-shadow: 0 2px 24px rgb(0 0 0 / 0.25);
+
   .about__visual-title {
-    font-size: bp.fluid(114);
+    // 긴 단어(SUSTAINABILITY)도 이미지 폭을 넘지 않게: --len = 글자 수
+    font-size: min(#{bp.fluid(114)}, calc(90cqw / (var(--len) * 0.72)));
     font-weight: 800;
   }
 
@@ -120,7 +192,6 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  border-radius: bp.fluid(30);
 }
 
 @include bp.tablet {
@@ -171,8 +242,22 @@
   .about__dot {
     width: 5px;
     height: 5px;
+    padding: 0;
+    border: 0;
     border-radius: 5px;
     background: color.$gray-1;
+    cursor: pointer;
+    transition:
+      width 0.3s ease,
+      background-color 0.3s ease;
+
+    // 작은 점도 손가락으로 누르기 쉽게 터치 영역 확장
+    position: relative;
+    &::after {
+      content: "";
+      position: absolute;
+      inset: -12px -6px;
+    }
   }
 
   .about__dot--active {
@@ -184,6 +269,7 @@
     flex: none;
     order: -1;
     height: calc(71.6px + 54.3vw);
+    border-radius: 20px;
   }
 
   .about__visual-text {
@@ -191,7 +277,7 @@
     gap: 8px;
 
     .about__visual-title {
-      font-size: calc(37.3px + 4.66vw);
+      font-size: min(calc(37.3px + 4.66vw), calc(90cqw / (var(--len) * 0.72)));
       font-weight: 700;
     }
 
@@ -201,10 +287,6 @@
     }
   }
 
-  .about__visual-img {
-    object-position: 75% center;
-    border-radius: 20px;
-  }
 }
 
 @include bp.mobile {
@@ -217,7 +299,7 @@
     top: 20px;
 
     .about__visual-title {
-      font-size: min(56px, calc((100vw - 40px) * 0.155));
+      font-size: min(56px, calc((100vw - 40px) * 0.155), calc(90cqw / (var(--len) * 0.72)));
     }
   }
 }
