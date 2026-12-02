@@ -1,10 +1,19 @@
 import { useEffect, useRef, useState } from "react";
+import InnovationImg from "./assets/Innovation_img.jpg";
 import DesignImg from "./assets/about_design.jpg";
 import SafetyImg from "./assets/about_safety.jpg";
 import SustainImg from "./assets/about_sustainability.jpg";
 import "./About.scss";
 
 const items = [
+  {
+    en: "INNOVATION",
+    ko: "혁신",
+    lines: ["1973년부터 축적된", "정교한 엔지니어링,", "미래의 기술이 되다."],
+    image: InnovationImg,
+    alt: "폭스바겐의 혁신적인 기술",
+    position: "75% center",
+  },
   {
     en: "DESIGN",
     ko: "디자인",
