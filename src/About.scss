@@ -148,6 +148,16 @@
     --reveal: 1;
   }
 
+  // 위쪽 제목이 빛나는 차 지붕선과 겹쳐도 읽히도록 상단만 살짝 어둡게
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    height: 40%;
+    background: linear-gradient(rgb(0 0 0 / 0.6), rgb(0 0 0 / 0));
+    pointer-events: none;
+  }
+
   .about__visual-img {
     transform: scale(calc(1.15 - 0.15 * var(--reveal)));
   }
@@ -174,7 +184,9 @@
   text-align: center;
   white-space: nowrap;
 
-  text-shadow: 0 2px 24px rgb(0 0 0 / 0.25);
+  text-shadow:
+    0 1px 3px rgb(0 0 0 / 0.6),
+    0 2px 24px rgb(0 0 0 / 0.4);
 
   .about__visual-title {
     // 긴 단어(SUSTAINABILITY)도 이미지 폭을 넘지 않게: --len = 글자 수

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
-import DesignImg from "./assets/Golf_GTI_back.png";
-import SafetyImg from "./assets/sub/hero_bg.png";
-import SustainImg from "./assets/Innovation_img.jpg";
+import DesignImg from "./assets/about_design.jpg";
+import SafetyImg from "./assets/about_safety.jpg";
+import SustainImg from "./assets/about_sustainability.jpg";
 import "./About.scss";
 
 const items = [
@@ -10,25 +10,24 @@ const items = [
     ko: "디자인",
     lines: ["한 눈에 알아볼 수 있는", "실루엣, 시간이 지나도", "변하지 않는", "폭스바겐만의 디자인"],
     image: DesignImg,
-    alt: "폭스바겐 골프 GTI의 뒷모습",
-    // 검은 배경 사진: 차를 아래로 내려 위쪽 제목(흰 글씨)이 흰 차체와 겹치지 않게
-    imageStyle: { objectFit: "contain", objectPosition: "center bottom", padding: "max(15%, 92px) 3% 0" },
+    alt: "빛나는 선으로 그린 폭스바겐 전기 SUV의 실루엣",
+    position: "center",
   },
   {
     en: "SAFETY",
     ko: "안전",
     lines: ["운전자부터 보행자까지,", "도로 위의 모든 순간을", "생각한 폭스바겐의", "안전 기술"],
     image: SafetyImg,
-    alt: "해안 도로를 달리는 폭스바겐 ID.5",
-    position: "62% center",
+    alt: "보호막과 감지 신호에 둘러싸인 폭스바겐 전기 SUV",
+    position: "center",
   },
   {
     en: "SUSTAINABILITY",
     ko: "지속 가능성",
     lines: ["전동화로 넓혀가는", "새로운 선택,", "오늘의 이동을 바꾸고", "내일의 길을 준비하다."],
     image: SustainImg,
-    alt: "빛나는 선으로 그린 폭스바겐 전기차",
-    position: "75% center",
+    alt: "충전기와 풍력 발전기, 지구 사이의 폭스바겐 전기 SUV",
+    position: "center",
   },
 ];
 
@@ -192,7 +191,7 @@ export default function About() {
                     src={item.image}
                     alt={item.alt}
                     className="about__visual-img"
-                    style={item.imageStyle ?? { objectPosition: item.position }}
+                    style={{ objectPosition: item.position }}
                   />
 
                   <div className="about__visual-text d-flex flex-column align-center">
