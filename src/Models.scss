@@ -75,8 +75,16 @@ $slide-duration: 0.55s;
   --item-w: #{bp.fluid(1192)};
   // 옆 차량이 0.47배로 줄어든 뒤 가운데 차량과 73px 떨어지도록 칸을 겹친다 (0.265 = (1 - 0.47) / 2)
   --gap: calc(#{bp.fluid(73)} - var(--item-w) * 0.265);
+  --step: calc(var(--item-w) + var(--gap));
 
   position: relative;
+}
+
+// --step을 길이로 등록해 두면 px 값으로 확정된 뒤 자식에게 전달된다
+@property --step {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
 }
 
 .models__items{
@@ -98,9 +106,10 @@ $slide-duration: 0.55s;
 
 .models__track{
   // --index번째 차량이 가운데 오도록 이동, 드래그 중에는 --drag만큼 더 움직인다
-  transform: translateX(
-    calc(50% - (var(--item-w) + var(--gap)) / 2 - var(--index) * (var(--item-w) + var(--gap)) + var(--drag))
-  );
+  // 긴 calc 안에서 --gap(음수 calc)을 여러 번 풀어 쓰면 브라우저가 잘못 계산해 차량이 왼쪽으로 치우쳤다.
+  // 그래서 한 칸 이동 거리는 --step(px로 확정된 길이)으로 한 번만 계산하고, 가운데 정렬(50%)은 translate로 분리한다.
+  translate: 50% 0;
+  transform: translateX(calc(var(--drag) - var(--step) * (var(--index) + 0.5)));
   transition: transform $slide-duration ease-in-out;
 }
 
