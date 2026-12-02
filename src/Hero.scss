@@ -13,6 +13,17 @@ $slide-hold: 6s;
 $slide-fade: 0.9s;
 
 // 슬라이드: 모두 겹쳐 두고 현재 장만 보이게 (이미지는 살짝 확대된 상태에서 제자리로)
+// 좌우로 끌어 넘기기: 세로 스크롤은 브라우저에 맡기고, 끄는 동안 글자·이미지가 선택되지 않게
+.hero {
+  touch-action: pan-y;
+  user-select: none;
+  cursor: grab;
+
+  &:active {
+    cursor: grabbing;
+  }
+}
+
 .hero__slides,
 .hero__slide {
   position: absolute;

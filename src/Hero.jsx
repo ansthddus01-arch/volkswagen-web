@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import MainVisual from "./assets/Main_hero_img.jpg";
 import MainVisualMobile from "./assets/Main_hero_img_mobile.png";
@@ -60,14 +60,53 @@ export default function Hero() {
   // 자동 넘김은 인디케이터 막대 애니메이션이 끝날 때 한다 (Hero.scss $slide-hold).
   // 그래서 마우스를 올려 막대가 멈추면 넘김도 같이 멈추고, 동작 줄이기 설정이면 막대가 없어 자동으로 넘기지 않는다.
   const next = () => setActive((index) => (index + 1) % slides.length);
+  const prev = () => setActive((index) => (index - 1 + slides.length) % slides.length);
+
+  // 마우스로 끌거나 손가락으로 밀어서 넘기기: 왼쪽으로 밀면 다음, 오른쪽으로 밀면 이전
+  const drag = useRef({ x: 0, y: 0, id: null, moved: false });
+  const SWIPE = 50;
+
+  const onPointerDown = (event) => {
+    if (event.pointerType === "mouse" && event.button !== 0) return;
+    if (event.target.closest(".hero__indicator, .hero__actions")) return;
+    drag.current = { x: event.clientX, y: event.clientY, id: event.pointerId, moved: false };
+  };
+
+  const onPointerUp = (event) => {
+    const start = drag.current;
+    if (start.id !== event.pointerId) return;
+    drag.current.id = null;
+
+    const dx = event.clientX - start.x;
+    const dy = event.clientY - start.y;
+    // 세로 스크롤 동작은 넘기기로 보지 않는다
+    if (Math.abs(dx) < SWIPE || Math.abs(dx) < Math.abs(dy)) return;
+
+    drag.current.moved = true;
+    if (dx < 0) next();
+    else prev();
+  };
+
+  // 끌어서 넘긴 직후의 클릭은 막는다 (01번 사진의 ID.5 링크로 이동하지 않게)
+  const onClickCapture = (event) => {
+    if (!drag.current.moved) return;
+    drag.current.moved = false;
+    event.preventDefault();
+    event.stopPropagation();
+  };
 
   return (
     <section
       className={`hero ${paused ? "hero--paused" : ""}`}
       aria-roledescription="carousel"
       aria-label="폭스바겐 주요 소식"
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
+      // 마우스를 올렸을 때만 멈춤 (터치 기기에서 한 번 누르면 계속 멈춰 있는 일이 없게)
+      onPointerEnter={(event) => event.pointerType === "mouse" && setPaused(true)}
+      onPointerLeave={(event) => event.pointerType === "mouse" && setPaused(false)}
+      onPointerDown={onPointerDown}
+      onPointerUp={onPointerUp}
+      onPointerCancel={() => (drag.current.id = null)}
+      onClickCapture={onClickCapture}
     >
       <div className="hero__slides">
         {slides.map((slide, index) => {
@@ -78,6 +117,7 @@ export default function Hero() {
                 src={slide.image}
                 alt={slide.alt}
                 className="hero__image"
+                draggable={false}
                 style={slide.position ? { objectPosition: slide.position } : undefined}
                 fetchPriority={index === 0 ? "high" : undefined}
                 loading={index === 0 ? "eager" : "lazy"}
@@ -94,7 +134,14 @@ export default function Hero() {
               aria-label={`${index + 1} / ${slides.length}`}
             >
               {slide.link ? (
-                <Link to={slide.link} className="hero__link" tabIndex={index === active ? 0 : -1} aria-label="ID.5 상세 페이지로 이동">
+                <Link
+                  to={slide.link}
+                  className="hero__link"
+                  tabIndex={index === active ? 0 : -1}
+                  aria-label="ID.5 상세 페이지로 이동"
+                  // 마우스로 끌 때 브라우저가 링크 자체를 끌어 옮기지 않게 (그래야 끌어서 넘기기가 됨)
+                  draggable={false}
+                >
                   {picture}
                 </Link>
               ) : (
